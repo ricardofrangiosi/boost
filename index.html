@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prática: Conversor Boost - Laboratório Virtual</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Outfit:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="background-animation"></div>
+    <main class="container">
+        <header class="hero">
+            <div class="badge">Simulador Falstad</div>
+            <h1>🛠 Prática de Bancada Virtual:<br><span class="highlight">Conversor Boost</span></h1>
+            <p class="subtitle">Convertendo tensão USB (5V) para alimentação de potência (12V)</p>
+            <a href="https://www.falstad.com/circuit/circuitjs.html" target="_blank" class="btn primary-btn">▶ Abrir Simulador Falstad</a>
+        </header>
+
+        <section class="card objetivo">
+            <h2>🎯 Objetivo</h2>
+            <p>Simular o funcionamento de um <strong>Conversor Boost (Step-Up)</strong> para elevar a tensão de uma porta USB (5V) para a tensão necessária para alimentar uma fita de LED ou um motorzinho (12V). O foco é compreender a transferência de energia armazenada no indutor e o papel do ajuste técnico para compensar as quedas de tensão nos componentes reais.</p>
+        </section>
+
+        <section class="card materiais">
+            <h2>📋 Lista de Materiais (Componentes)</h2>
+            <p>Localize os componentes no menu <em>Desenhar</em> e monte conforme a topologia de um conversor Boost (Indutor em série com a fonte, chave para o terra, diodo em série com a saída):</p>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Componente</th>
+                            <th>Função Técnica</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Fonte de Tensão CC (2 terminais)</strong></td>
+                            <td>Representa a porta USB fornecendo 5V de entrada.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Indutor</strong></td>
+                            <td>Armazena energia magnética enquanto a chave está fechada, gerando um pico de tensão quando ela abre.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>MOSFET Canal N (Chave)</strong></td>
+                            <td>A chave eletrônica que "carrega" o indutor ligando-o diretamente ao GND.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Diodo (Schottky ou Comum)</strong></td>
+                            <td>Bloqueia o retorno da corrente do capacitor para o indutor/chave.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Capacitor Eletrolítico</strong></td>
+                            <td>Filtro de saída que acumula energia e mantém os 12V estáveis.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Resistor</strong></td>
+                            <td>Representa a carga (ex: consumo de uma fita de LED).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Gerador de Onda Quadrada</strong></td>
+                            <td>O controle PWM que define a frequência e o ciclo de trabalho (Duty Cycle) do MOSFET.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="card passos">
+            <h2>🛠 Passo a Passo da Montagem</h2>
+            
+            <div class="step">
+                <h3>Fase 0: Estado Inicial</h3>
+                <ol>
+                    <li>Acesse: <a href="https://www.falstad.com/circuit/circuitjs.html" target="_blank">Falstad Circuit Simulator</a></li>
+                    <li>Vá em <strong>Arquivo > Novo Circuito em Branco</strong>.</li>
+                    <li>Para Salvar: Vá em <strong>Arquivo > Salvar como...</strong> para guardar seu progresso.</li>
+                </ol>
+            </div>
+
+            <div class="step">
+                <h3>Fase 1: O Cenário Ideal (Teoria)</h3>
+                <p>No conversor Boost, a equação ideal é: <code>Vout = Vin / (1 - D)</code></p>
+                <p>Para obter 12V a partir de 5V, precisamos de: <code>12 = 5 / (1 - D)</code> → <code>1 - D = 5/12</code> → <strong>D ≈ 58,3%</strong></p>
+                
+                <p>Monte o circuito com os seguintes valores iniciais:</p>
+                <ul>
+                    <li><strong>Fonte de Entrada:</strong> 5V</li>
+                    <li><strong>Indutor:</strong> 100mH</li>
+                    <li><strong>Capacitor:</strong> 470µF</li>
+                    <li><strong>Resistor de Carga:</strong> 1kΩ (carga leve)</li>
+                    <li><strong>Gerador PWM:</strong> Frequência de 1kHz / Ciclo Ativo de 58% (Duty Cycle)</li>
+                    <li><strong>Sinal de Gate:</strong> Tensão Máxima: 5V (suficiente para o MOSFET no simulador)</li>
+                </ul>
+            </div>
+
+            <div class="step warning-step">
+                <h3>Fase 2: O Cenário Real</h3>
+                <p>Mantenha todos os componentes da Fase 1, mas faça as seguintes alterações para aproximar o circuito da realidade física:</p>
+                <ol>
+                    <li><strong>Aumente a Carga:</strong> Mude o Resistor para 120Ω (representa cerca de 100mA de consumo, como um pequeno painel de LEDs).</li>
+                    <li><strong>Observe a Queda:</strong> A tensão de saída cairá sensivelmente. Registre o valor no seu relatório.</li>
+                    <li><strong>Aumente a Frequência:</strong> Mude a frequência do gerador PWM para 20kHz. O ripple vai diminuir, mas a tensão continuará não atingindo os 12V perfeitos.</li>
+                    <li><strong>Compensação Final:</strong> Ajuste o Ciclo Ativo (Duty Cycle) de forma incremental (provavelmente entre 60% e 65%) até que a saída estabilize exatamente em 12,0V.</li>
+                </ol>
+            </div>
+        </section>
+
+        <section class="card relatorio">
+            <h2>📝 Perguntas para o Relatório</h2>
+            <ol>
+                <li><strong>O Papel do Indutor:</strong> No conversor Boost, observe a corrente no indutor (pontos amarelos) quando o MOSFET fecha e quando ele abre. O que acontece com o fluxo de energia nesses dois momentos?</li>
+                <li><strong>Compensação Real:</strong> Por que os 58,3% teóricos não foram suficientes para manter os 12V com a carga de 120Ω? Se o diodo consome cerca de 0,7V e o MOSFET tem resistência interna, como isso afeta a necessidade de "bombar" mais energia (aumentar o Duty Cycle)?</li>
+                <li><strong>Ripple vs Carga:</strong> O que aconteceu com a ondulação (ripple) quando você alterou o resistor de 1kΩ para 120Ω? Como o aumento da frequência (de 1kHz para 20kHz) ajudou a amenizar isso?</li>
+                <li><strong>Perigo do Curto-Circuito:</strong> No conversor Buck, se o MOSFET fechar em curto (100% duty cycle), a tensão de saída vira a de entrada. Mas e no Boost? O que aconteceria fisicamente se o MOSFET ficasse ligado direto em um circuito real? (Simule isso alterando o Duty Cycle para 100% ou apagando o Gerador PWM e ligando o Gate direto em 5V).</li>
+            </ol>
+        </section>
+
+        <section class="card desafios">
+            <h2>🔧 Desafio Avançado — Simulando Falhas</h2>
+            <p>Introduza os defeitos abaixo, um por vez, e anote o comportamento na forma de onda:</p>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Defeito Simulado</th>
+                            <th>Como Fazer no Falstad</th>
+                            <th>O que Acontece (Teoria)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Capacitor "Esgotado"</strong></td>
+                            <td>Reduzir de 470µF para 2,2µF</td>
+                            <td>Ripple de altíssima amplitude; picos de tensão perigosos que destruiriam a carga real.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Diodo Invertido</strong></td>
+                            <td>Apagar o diodo e desenhá-lo ao contrário</td>
+                            <td>O capacitor não carrega e a tensão de saída cai para 0V. O indutor e o MOSFET aqueceriam criticamente na vida real.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Saturação do Núcleo</strong></td>
+                            <td>Reduzir Indutor para 1µH</td>
+                            <td>A corrente no indutor fica triangular aguda (descontínua), circuito perde a capacidade de elevar a tensão com eficiência.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        
+        <footer class="footer">
+            <p><strong>💬 Conclusão:</strong> O conversor Boost é a "mágica" que permite que dispositivos pequenos operem com motores ou telas que exigem mais tensão do que a bateria fornece. Dominar sua compensação prática é vital para projetos de hardware real.</p>
+        </footer>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
